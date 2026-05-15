@@ -1,0 +1,46 @@
+{
+  "name": "DocForge — Document Studio",
+  "short_name": "DocForge",
+  "description": "Generate premium ATS resumes, cover letters, business proposals and presentations in seconds.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "business", "utilities"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "ATS Resume",
+      "short_name": "Resume",
+      "url": "/?tab=resume",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Cover Letter",
+      "short_name": "Cover Letter",
+      "url": "/?tab=cover",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Business Proposal",
+      "short_name": "Proposal",
+      "url": "/?tab=proposal",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DocForge — Document Studio</title>
+<meta name="description" content="Generate premium ATS resumes, cover letters, business proposals and presentations in seconds." />
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0d0d0d" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f8f6f1;
+    --accent: #c8522a;
+    --accent2: #1a3a5c;
+    --muted: #7a7469;
+    --border: #ddd9d2;
+    --card: #ffffff;
+    --success: #2d6a4f;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.45rem;
+    letter-spacing: -0.5px;
+  }
+  header .logo span { color: var(--accent); }
+  header .tagline {
+    font-size: 0.78rem;
+    color: #9a9690;
+    margin-left: auto;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid var(--border);
+    background: var(--card);
+    padding: 0 40px;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 16px 24px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+  .main {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    min-height: calc(100vh - 112px);
+  }
+
+  .panel {
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 32px;
+    overflow-y: auto;
+    max-height: calc(100vh - 112px);
+  }
+  .panel-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 6px;
+  }
+  .panel-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .field-group { margin-bottom: 20px; }
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  input, textarea, select {
+    width: 100%;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent2); }
+  textarea { min-height: 90px; }
+  select { cursor: pointer; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .btn-generate {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-generate:hover { background: #b0451f; }
+  .btn-generate:active { transform: scale(0.98); }
+  .btn-generate:disabled { background: #c0bbb5; cursor: not-allowed; transform: none; }
+
+  .output-area {
+    padding: 40px;
+    overflow-y: auto;
+    max-height: calc(100vh - 112px);
+    background: var(--paper);
+  }
+
+  .empty-state {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 60px 40px;
+  }
+  .empty-state .icon { font-size: 3rem; opacity: 0.3; }
+  .empty-state h3 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: #b5b0aa; }
+  .empty-state p { font-size: 0.85rem; max-width: 300px; line-height: 1.6; }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .result-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--success);
+    background: #d4edda;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  .btn-copy {
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    transition: all 0.2s;
+  }
+  .btn-copy:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .download-wrap {
+    position: relative;
+    display: inline-block;
+    margin-left: 8px;
+  }
+  .btn-download {
+    background: var(--accent2);
+    color: #fff;
+    border: 1px solid var(--accent2);
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-download:hover { background: #0d2a45; }
+  .download-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    min-width: 185px;
+    z-index: 200;
+    overflow: hidden;
+  }
+  .download-menu.open { display: block; }
+  .download-menu button {
+    width: 100%;
+    padding: 11px 16px;
+    background: none;
+    border: none;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s;
+    border-bottom: 1px solid var(--border);
+  }
+  .download-menu button:last-child { border-bottom: none; }
+  .download-menu button:hover { background: var(--paper); }
+
+  .doc-output {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 48px 52px;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.7;
+    font-size: 0.9rem;
+    color: #1a1a1a;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+    white-space: pre-wrap;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 40px;
+    gap: 16px;
+    color: var(--muted);
+  }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--paper);
+    color: var(--muted);
+  }
+  .chip.selected { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  /* Mobile responsive */
+  @media (max-width: 768px) {
+    header { padding: 14px 20px; }
+    .tabs { padding: 0 16px; }
+    .tab { padding: 14px 16px; font-size: 0.8rem; }
+    .main { grid-template-columns: 1fr; }
+    .panel { max-height: none; border-right: none; border-bottom: 1px solid var(--border); padding: 24px 20px; }
+    .output-area { max-height: none; padding: 24px 20px; }
+    .doc-output { padding: 28px 24px; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Doc<span>Forge</span></div>
+  <span class="tagline">Document Studio · Premium Quality</span>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('resume', this)">📄 ATS Resume</button>
+  <button class="tab" onclick="switchTab('cover', this)">✉️ Cover Letter</button>
+  <button class="tab" onclick="switchTab('presentation', this)">📊 Presentation</button>
+  <button class="tab" onclick="switchTab('proposal', this)">🤝 Business Proposal</button>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+
+    <!-- RESUME -->
+    <div id="pane-resume" class="pane active">
+      <div class="panel-title">ATS Resume</div>
+      <div class="panel-sub">Optimised for Applicant Tracking Systems. Keyword-rich, clean formatting.</div>
+      <div class="field-group row2">
+        <div><label>Full Name</label><input id="r-name" placeholder="Aryan Sharma" /></div>
+        <div><label>Target Role</label><input id="r-role" placeholder="Product Manager" /></div>
+      </div>
+      <div class="field-group row2">
+        <div><label>Email</label><input id="r-email" placeholder="aryan@email.com" /></div>
+        <div><label>Phone</label><input id="r-phone" placeholder="+91 98765 43210" /></div>
+      </div>
+      <div class="field-group row2">
+        <div><label>Location</label><input id="r-location" placeholder="Indore, MP" /></div>
+        <div><label>LinkedIn / Portfolio</label><input id="r-linkedin" placeholder="linkedin.com/in/aryan" /></div>
+      </div>
+      <div class="field-group">
+        <label>Experience Level</label>
+        <select id="r-exp">
+          <option value="fresher">Fresher / 0 years</option>
+          <option value="1-2">1–2 years</option>
+          <option value="3-5">3–5 years</option>
+          <option value="5-8">5–8 years</option>
+          <option value="8+">8+ years (Senior)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Work Experience</label>
+        <textarea id="r-experience" placeholder="e.g. Product Manager at TechCorp (2021–2023) — Led a 12-member team, launched 3 features increasing MAU by 40%..."></textarea>
+      </div>
+      <div class="field-group">
+        <label>Education</label>
+        <textarea id="r-education" placeholder="B.Tech Computer Science, IIT Indore, 2020, CGPA 8.5" style="min-height:60px"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Skills (comma separated)</label>
+        <input id="r-skills" placeholder="Python, SQL, Jira, Figma, Agile, Data Analysis" />
+      </div>
+      <div class="field-group">
+        <label>Job Description / Keywords (optional)</label>
+        <textarea id="r-jd" placeholder="Paste the job description here to tailor your resume..." style="min-height:70px"></textarea>
+      </div>
+      <button class="btn-generate" onclick="generate('resume')">⚡ Generate ATS Resume</button>
+    </div>
+
+    <!-- COVER LETTER -->
+    <div id="pane-cover" class="pane">
+      <div class="panel-title">Cover Letter</div>
+      <div class="panel-sub">Compelling, personalised letters that open doors.</div>
+      <div class="field-group row2">
+        <div><label>Your Name</label><input id="c-name" placeholder="Aryan Sharma" /></div>
+        <div><label>Your Title</label><input id="c-title" placeholder="Senior Developer" /></div>
+      </div>
+      <div class="field-group row2">
+        <div><label>Company Name</label><input id="c-company" placeholder="Google India" /></div>
+        <div><label>Hiring Manager</label><input id="c-manager" placeholder="Ms. Priya Mehta (optional)" /></div>
+      </div>
+      <div class="field-group">
+        <label>Position Applying For</label>
+        <input id="c-position" placeholder="Software Engineer – AI Products" />
+      </div>
+      <div class="field-group">
+        <label>Your Key Strengths / Achievements</label>
+        <textarea id="c-strengths" placeholder="5 years in ML engineering, built scalable APIs serving 10M users..."></textarea>
+      </div>
+      <div class="field-group">
+        <label>Why This Company?</label>
+        <textarea id="c-why" placeholder="I admire Google's commitment to accessible technology..." style="min-height:70px"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Tone</label>
+        <select id="c-tone">
+          <option value="professional">Professional & Formal</option>
+          <option value="confident">Confident & Direct</option>
+          <option value="warm">Warm & Personable</option>
+          <option value="creative">Creative & Bold</option>
+        </select>
+      </div>
+      <button class="btn-generate" onclick="generate('cover')">⚡ Generate Cover Letter</button>
+    </div>
+
+    <!-- PRESENTATION -->
+    <div id="pane-presentation" class="pane">
+      <div class="panel-title">Presentation</div>
+      <div class="panel-sub">Professional slide-by-slide content for any occasion.</div>
+      <div class="field-group">
+        <label>Presentation Type</label>
+        <div class="chip-group" id="pres-chips">
+          <div class="chip selected" onclick="selectChip(this,'Business Pitch')">Business Pitch</div>
+          <div class="chip" onclick="selectChip(this,'Investor Deck')">Investor Deck</div>
+          <div class="chip" onclick="selectChip(this,'Sales Deck')">Sales Deck</div>
+          <div class="chip" onclick="selectChip(this,'Project Report')">Project Report</div>
+          <div class="chip" onclick="selectChip(this,'Academic Research')">Academic</div>
+          <div class="chip" onclick="selectChip(this,'Training / Workshop')">Training</div>
+          <div class="chip" onclick="selectChip(this,'Product Launch')">Product Launch</div>
+          <div class="chip" onclick="selectChip(this,'Company Overview')">Company Overview</div>
+          <div class="chip" onclick="selectChip(this,'Annual Report')">Annual Report</div>
+          <div class="chip" onclick="selectChip(this,'Marketing Strategy')">Marketing</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Topic / Title</label>
+        <input id="p-topic" placeholder="e.g. AI-Powered Logistics Platform for SMEs" />
+      </div>
+      <div class="field-group">
+        <label>Key Points to Cover</label>
+        <textarea id="p-points" placeholder="Problem statement, Market size, Our solution, Revenue model, Team, Financials, Call to action..."></textarea>
+      </div>
+      <div class="field-group row2">
+        <div>
+          <label>Number of Slides</label>
+          <select id="p-slides">
+            <option value="6">6 slides</option>
+            <option value="8">8 slides</option>
+            <option value="10" selected>10 slides</option>
+            <option value="12">12 slides</option>
+            <option value="15">15 slides</option>
+          </select>
+        </div>
+        <div>
+          <label>Audience</label>
+          <select id="p-audience">
+            <option value="investors">Investors / VC</option>
+            <option value="clients">Clients</option>
+            <option value="executives">C-Suite</option>
+            <option value="team">Internal Team</option>
+            <option value="academics">Academic</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Company / Organization (optional)</label>
+        <input id="p-company" placeholder="LogiAI Pvt. Ltd." />
+      </div>
+      <button class="btn-generate" onclick="generate('presentation')">⚡ Generate Presentation</button>
+    </div>
+
+    <!-- BUSINESS PROPOSAL -->
+    <div id="pane-proposal" class="pane">
+      <div class="panel-title">Business Proposal</div>
+      <div class="panel-sub">Persuasive, structured proposals that close deals and win contracts.</div>
+      <div class="field-group row2">
+        <div><label>Your Company</label><input id="bp-from-company" placeholder="Nexus Solutions Pvt. Ltd." /></div>
+        <div><label>Client / Prospect</label><input id="bp-to-company" placeholder="Reliance Retail Ltd." /></div>
+      </div>
+      <div class="field-group row2">
+        <div><label>Your Name</label><input id="bp-from-name" placeholder="Rohan Verma" /></div>
+        <div><label>Client Contact</label><input id="bp-to-name" placeholder="Ms. Anita Kapoor" /></div>
+      </div>
+      <div class="field-group">
+        <label>Proposal Subject / Project Title</label>
+        <input id="bp-title" placeholder="e.g. Digital Marketing Retainer for FY 2025–26" />
+      </div>
+      <div class="field-group">
+        <label>Proposal Type</label>
+        <select id="bp-type">
+          <option value="service">Service Agreement / Retainer</option>
+          <option value="project">Project-Based Proposal</option>
+          <option value="partnership">Partnership / Collaboration</option>
+          <option value="product">Product Supply / Procurement</option>
+          <option value="consulting">Consulting Engagement</option>
+          <option value="technology">Technology / Software Solution</option>
+          <option value="construction">Construction / Infrastructure</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Client's Problem / Need</label>
+        <textarea id="bp-problem" placeholder="Describe the challenge the client is facing..."></textarea>
+      </div>
+      <div class="field-group">
+        <label>Your Proposed Solution</label>
+        <textarea id="bp-solution" placeholder="Describe what you're offering, deliverables, how it works..."></textarea>
+      </div>
+      <div class="field-group row2">
+        <div><label>Budget / Value</label><input id="bp-budget" placeholder="₹5,00,000 / month" /></div>
+        <div><label>Timeline</label><input id="bp-timeline" placeholder="3 months, starting June 2025" /></div>
+      </div>
+      <div class="field-group">
+        <label>Your Strengths / Why Choose You</label>
+        <textarea id="bp-strengths" placeholder="10+ years in the industry, 50+ enterprise clients, ISO certified..." style="min-height:70px"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Tone</label>
+        <select id="bp-tone">
+          <option value="formal">Formal & Corporate</option>
+          <option value="consultative">Consultative & Strategic</option>
+          <option value="direct">Direct & Results-Focused</option>
+          <option value="friendly">Professional yet Approachable</option>
+        </select>
+      </div>
+      <button class="btn-generate" onclick="generate('proposal')">⚡ Generate Business Proposal</button>
+    </div>
+
+  </div>
+
+  <!-- OUTPUT PANEL -->
+  <div class="output-area" id="output-area">
+    <div class="empty-state" id="empty-state">
+      <div class="icon">✦</div>
+      <h3>Your document will appear here</h3>
+      <p>Fill in your details on the left and click Generate. Premium quality output in seconds.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let selectedPresentationType = 'Business Pitch';
+
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('pane-' + tab).classList.add('active');
+  }
+
+  function selectChip(el, type) {
+    document.querySelectorAll('#pres-chips .chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPresentationType = type;
+  }
+
+  function buildPrompt(type) {
+    if (type === 'resume') {
+      const name     = document.getElementById('r-name').value.trim() || 'the candidate';
+      const role     = document.getElementById('r-role').value.trim() || 'professional';
+      const email    = document.getElementById('r-email').value.trim();
+      const phone    = document.getElementById('r-phone').value.trim();
+      const location = document.getElementById('r-location').value.trim();
+      const linkedin = document.getElementById('r-linkedin').value.trim();
+      const exp      = document.getElementById('r-exp').value;
+      const experience = document.getElementById('r-experience').value.trim();
+      const education  = document.getElementById('r-education').value.trim();
+      const skills     = document.getElementById('r-skills').value.trim();
+      const jd         = document.getElementById('r-jd').value.trim();
+
+      return `Create a PREMIUM ATS-optimised resume for ${name}, targeting the role of ${role}.
+
+CANDIDATE DETAILS:
+- Name: ${name}
+- Email: ${email || 'Not provided'}
+- Phone: ${phone || 'Not provided'}
+- Location: ${location || 'Not provided'}
+- LinkedIn/Portfolio: ${linkedin || 'Not provided'}
+- Experience Level: ${exp}
+- Work Experience: ${experience || 'Not provided'}
+- Education: ${education || 'Not provided'}
+- Skills: ${skills || 'Not provided'}
+${jd ? `- Job Description / Keywords to target:\n${jd}` : ''}
+
+REQUIREMENTS:
+- Clean, ATS-friendly formatting with clear section headers
+- Sections: Contact Info, Professional Summary, Work Experience, Education, Skills, Certifications/Projects if relevant
+- Professional Summary: 3-4 powerful lines tailored to the target role
+- Work Experience: Strong action verbs (Led, Achieved, Optimised, Launched) + quantified results
+- Skills: Categorised into Technical, Tools, Soft Skills
+- Integrate keywords from the job description naturally
+- Format with section dividers using ═══ or ───
+- Output as plain text ready to paste into Word or any ATS
+- Make it genuinely impressive — the kind that gets shortlisted
+
+Generate the complete resume now:`;
+    }
+
+    if (type === 'cover') {
+      const name     = document.getElementById('c-name').value.trim() || 'Applicant';
+      const title    = document.getElementById('c-title').value.trim();
+      const company  = document.getElementById('c-company').value.trim() || 'the company';
+      const manager  = document.getElementById('c-manager').value.trim();
+      const position = document.getElementById('c-position').value.trim() || 'the open position';
+      const strengths = document.getElementById('c-strengths').value.trim();
+      const why       = document.getElementById('c-why').value.trim();
+      const tone      = document.getElementById('c-tone').value;
+      const toneMap   = { professional:'professional, formal, and polished', confident:'confident, assertive, and results-focused', warm:'warm, personable, and genuine', creative:'creative, bold, and memorable' };
+
+      return `Write a PREMIUM cover letter for ${name}${title ? ` (${title})` : ''} applying to ${company} for the position of "${position}".
+
+DETAILS:
+- Applicant: ${name}${title ? `, ${title}` : ''}
+- Company: ${company}
+- Hiring Manager: ${manager || 'Hiring Manager'}
+- Position: ${position}
+- Key Strengths / Achievements: ${strengths || 'Not specified'}
+- Why this company: ${why || 'Not specified'}
+- Tone: ${toneMap[tone]}
+
+REQUIREMENTS:
+- 4 paragraphs: Opening hook, Value proposition, Company alignment, Strong close with CTA
+- Opening must immediately grab attention — NOT "I am writing to apply..."
+- Specific achievements with numbers where possible
+- Genuine interest in the company
+- Confident close with a clear next step
+- 300–380 words
+- Include date, salutation, and professional sign-off
+
+Write the complete cover letter now:`;
+    }
+
+    if (type === 'presentation') {
+      const topic    = document.getElementById('p-topic').value.trim() || 'the topic';
+      const points   = document.getElementById('p-points').value.trim();
+      const slides   = document.getElementById('p-slides').value;
+      const audience = document.getElementById('p-audience').value;
+      const company  = document.getElementById('p-company').value.trim();
+      const presType = selectedPresentationType;
+      const audienceMap = {
+        investors:'investors and VCs — focus on ROI, market size, scalability, traction',
+        clients:'potential clients — focus on value, benefits, ROI, trust',
+        executives:'C-suite executives — focus on strategic impact, KPIs, business case',
+        team:'internal team — focus on clarity, action items, motivation',
+        academics:'academic and research audience — focus on methodology, evidence, findings',
+        general:'a general audience — keep it clear, engaging, and accessible'
+      };
+
+      return `Create a PREMIUM ${presType} presentation on: "${topic}"
+${company ? `Company/Organization: ${company}` : ''}
+Number of slides: ${slides}
+Audience: ${audienceMap[audience]}
+Key points to cover: ${points || 'Cover all relevant aspects professionally'}
+
+REQUIREMENTS:
+- Label each slide: SLIDE 1: [Title], SLIDE 2: [Title], etc.
+- For each slide provide:
+  → HEADLINE: Punchy, specific slide title
+  → CONTENT: 3-5 bullet points — concrete, specific, data-driven
+  → SPEAKER NOTES: 2-3 sentences on what to say
+- Structure: Title → Problem/Context → Solution → Evidence → Summary → CTA
+- Every slide has a clear purpose — no filler
+- Industry-specific language for the audience
+- Suggest visuals where relevant [e.g., VISUAL: Bar chart showing market growth]
+
+Generate the full ${slides}-slide presentation now:`;
+    }
+
+    if (type === 'proposal') {
+      const fromCompany = document.getElementById('bp-from-company').value.trim() || 'Our Company';
+      const toCompany   = document.getElementById('bp-to-company').value.trim() || 'Client Company';
+      const fromName    = document.getElementById('bp-from-name').value.trim() || 'The Author';
+      const toName      = document.getElementById('bp-to-name').value.trim() || 'Decision Maker';
+      const title       = document.getElementById('bp-title').value.trim() || 'Business Proposal';
+      const bpType      = document.getElementById('bp-type').value;
+      const problem     = document.getElementById('bp-problem').value.trim();
+      const solution    = document.getElementById('bp-solution').value.trim();
+      const budget      = document.getElementById('bp-budget').value.trim();
+      const timeline    = document.getElementById('bp-timeline').value.trim();
+      const strengths   = document.getElementById('bp-strengths').value.trim();
+      const tone        = document.getElementById('bp-tone').value;
+
+      const typeMap = { service:'Service Agreement / Retainer Proposal', project:'Project-Based Proposal', partnership:'Partnership & Collaboration Proposal', product:'Product Supply & Procurement Proposal', consulting:'Consulting Engagement Proposal', technology:'Technology / Software Solution Proposal', construction:'Construction & Infrastructure Proposal' };
+      const toneMap = { formal:'formal, corporate, and authoritative', consultative:'consultative, strategic, and insightful', direct:'direct, results-focused, and concise', friendly:'professional yet warm and approachable' };
+
+      return `Write a PREMIUM ${typeMap[bpType]} from ${fromCompany} to ${toCompany}.
+
+PROPOSAL DETAILS:
+- Subject: ${title}
+- Prepared by: ${fromName}, ${fromCompany}
+- Prepared for: ${toName}, ${toCompany}
+- Client's Problem / Need: ${problem || 'Infer from context and proposal type'}
+- Proposed Solution: ${solution || 'Create a compelling solution based on context'}
+- Budget / Value: ${budget || 'To be discussed'}
+- Timeline: ${timeline || 'To be determined'}
+- Our Strengths: ${strengths || 'Not specified'}
+- Tone: ${toneMap[tone]}
+
+STRUCTURE (each section clearly labelled with ═══ dividers):
+1. COVER PAGE — Company names, title, date, prepared by
+2. EXECUTIVE SUMMARY — 3-4 sentences capturing value proposition
+3. UNDERSTANDING THE CHALLENGE — Client's pain points, deeply understood
+4. OUR PROPOSED SOLUTION — Detailed breakdown of deliverables
+5. SCOPE OF WORK — Specific bullet list of deliverables
+6. TIMELINE & MILESTONES — Phase-wise with dates/durations
+7. INVESTMENT & PRICING — Clear cost breakdown and payment terms
+8. WHY ${fromCompany.toUpperCase()} — Credentials, differentiators, case studies
+9. TERMS & CONDITIONS — 4-5 key commercial/legal points
+10. NEXT STEPS — Clear CTA with contact and response deadline
+
+Make it genuinely persuasive — the reader should feel confident choosing ${fromCompany}.
+
+Generate the complete business proposal now:`;
+    }
+  }
+
+  async function generate(type) {
+    const prompt = buildPrompt(type);
+    const outputArea = document.getElementById('output-area');
+
+    outputArea.innerHTML = `
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <div style="font-size:0.85rem;color:var(--muted)">Crafting your document...</div>
+      </div>`;
+
+    try {
+      // Calls your secure Netlify function — API key never exposed
+      const response = await fetch('/.netlify/functions/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({ error: 'Server error' }));
+        throw new Error(err.error || 'Generation failed');
+      }
+
+      const text = await response.text();
+      const labels = { resume:'ATS Resume', cover:'Cover Letter', presentation:'Presentation', proposal:'Business Proposal' };
+
+      outputArea.innerHTML = `
+        <div class="result-header">
+          <span class="result-label">✓ ${labels[type]} Ready</span>
+          <div>
+            <button class="btn-copy" onclick="copyText()">Copy</button>
+            <div class="download-wrap">
+              <button class="btn-download" onclick="toggleDownloadMenu(event)">⬇ Download ▾</button>
+              <div class="download-menu" id="download-menu">
+                <button onclick="downloadTxt('${type}')">📄 Plain Text (.txt)</button>
+                <button onclick="downloadDoc('${type}')">📝 Word Document (.doc)</button>
+                <button onclick="printDoc()">🖨 Print / Save as PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="doc-output" id="doc-content"></div>`;
+
+      document.getElementById('doc-content').textContent = text;
+
+    } catch (err) {
+      outputArea.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">⚠</div>
+          <h3>Something went wrong</h3>
+          <p>${err.message}</p>
+        </div>`;
+    }
+  }
+
+  function copyText() {
+    const el = document.getElementById('doc-content');
+    if (!el) return;
+    navigator.clipboard.writeText(el.textContent).then(() => {
+      const btn = document.querySelector('.btn-copy');
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = orig, 2000);
+    });
+  }
+
+  function toggleDownloadMenu(e) {
+    e.stopPropagation();
+    const menu = document.getElementById('download-menu');
+    menu.classList.toggle('open');
+  }
+
+  // Close menu when clicking outside
+  document.addEventListener('click', () => {
+    const menu = document.getElementById('download-menu');
+    if (menu) menu.classList.remove('open');
+  });
+
+  function downloadTxt(type) {
+    const el = document.getElementById('doc-content');
+    if (!el) return;
+    const blob = new Blob([el.textContent], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `docforge-${type}-${Date.now()}.txt`;
+    a.click();
+    document.getElementById('download-menu').classList.remove('open');
+  }
+
+  function downloadDoc(type) {
+    const el = document.getElementById('doc-content');
+    if (!el) return;
+    // Wrap in basic HTML that Word recognises
+    const html = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office'
+            xmlns:w='urn:schemas-microsoft-com:office:word'
+            xmlns='http://www.w3.org/TR/REC-html40'>
+      <head><meta charset='utf-8'>
+      <style>
+        body { font-family: Calibri, sans-serif; font-size: 11pt; line-height: 1.6; margin: 2cm; color: #1a1a1a; }
+        pre { white-space: pre-wrap; font-family: Calibri, sans-serif; font-size: 11pt; }
+      </style></head>
+      <body><pre>${el.textContent}</pre></body></html>`;
+    const blob = new Blob([html], { type: 'application/msword' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `docforge-${type}-${Date.now()}.doc`;
+    a.click();
+    document.getElementById('download-menu').classList.remove('open');
+  }
+
+  function printDoc() {
+    const el = document.getElementById('doc-content');
+    if (!el) return;
+    const win = window.open('', '_blank');
+    win.document.write(`
+      <html><head>
+      <title>DocForge Document</title>
+      <style>
+        body { font-family: Calibri, Georgia, serif; font-size: 11pt; line-height: 1.7;
+               margin: 2.5cm; color: #1a1a1a; }
+        pre { white-space: pre-wrap; font-family: Calibri, sans-serif; font-size: 11pt; }
+        @media print {
+          body { margin: 1.5cm; }
+          @page { margin: 2cm; }
+        }
+      </style>
+      </head><body>
+      <pre>${el.textContent.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+      <script>window.onload = function(){ window.print(); window.close(); }<\/script>
+      </body></html>`);
+    win.document.close();
+    document.getElementById('download-menu').classList.remove('open');
+  }
+
+  // Register service worker
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
+
+  // PWA install prompt
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+</script>
+
+</body>
+</html>
