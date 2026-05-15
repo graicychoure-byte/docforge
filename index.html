@@ -746,12 +746,11 @@ Generate the complete business proposal now:`;
         body: JSON.stringify({ prompt }),
       });
 
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({ error: 'Server error' }));
-        throw new Error(err.error || 'Generation failed');
-      }
-
       const text = await response.text();
+
+      if (!response.ok) {
+        throw new Error(text || 'Server error. Check your OpenRouter API key in Netlify environment variables.');
+      }
       const labels = { resume:'ATS Resume', cover:'Cover Letter', presentation:'Presentation', proposal:'Business Proposal' };
 
       outputArea.innerHTML = `

@@ -1,4 +1,6 @@
 exports.handler = async function (event) {
+
+  // Handle CORS preflight
   if (event.httpMethod === "OPTIONS") {
     return {
       statusCode: 200,
@@ -21,20 +23,35 @@ exports.handler = async function (event) {
     return { statusCode: 405, headers, body: "Method Not Allowed" };
   }
 
+  // Check API key exists
+  if (!process.env.OPENROUTER_API_KEY) {
+    return {
+      statusCode: 500,
+      headers,
+      body: "Server configuration error: API key not set. Please add OPENROUTER_API_KEY in Netlify environment variables.",
+    };
+  }
+
+  let prompt, systemPrompt;
   try {
-    const { prompt, systemPrompt } = JSON.parse(event.body);
+    const body = JSON.parse(event.body);
+    prompt = body.prompt;
+    systemPrompt = body.systemPrompt;
+  } catch (e) {
+    return { statusCode: 400, headers, body: "Invalid request body" };
+  }
 
-    if (!prompt) {
-      return { statusCode: 400, headers, body: "Missing prompt" };
-    }
+  if (!prompt) {
+    return { statusCode: 400, headers, body: "Missing prompt" };
+  }
 
-    // OpenRouter API — free model, no cost
+  try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        "HTTP-Referer": process.env.SITE_URL || "https://docforge.netlify.app",
+        "HTTP-Referer": process.env.SITE_URL || "https://mydocforge.netlify.app",
         "X-Title": "DocForge",
       },
       body: JSON.stringify({
@@ -54,24 +71,30 @@ exports.handler = async function (event) {
     });
 
     if (!response.ok) {
-      const err = await response.json();
+      const errText = await response.text();
+      console.error("OpenRouter error:", errText);
       return {
         statusCode: response.status,
         headers,
-        body: JSON.stringify({ error: err.error?.message || "API error" }),
+        body: `OpenRouter API error: ${response.status}. Please check your API key in Netlify environment variables.`,
       };
     }
 
     const data = await response.json();
     const text = data.choices?.[0]?.message?.content || "";
 
+    if (!text) {
+      return { statusCode: 500, headers, body: "Empty response from model. Please try again." };
+    }
+
     return { statusCode: 200, headers, body: text };
 
   } catch (err) {
+    console.error("Function error:", err);
     return {
       statusCode: 500,
       headers,
-      body: JSON.stringify({ error: err.message }),
+      body: `Server error: ${err.message}`,
     };
   }
 };
